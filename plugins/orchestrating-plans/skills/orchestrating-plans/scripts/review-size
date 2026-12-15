@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 James E Beveridge. MIT License; see ../LICENSE.
+# Measure a commit range for review-tier selection: changed lines in
+# non-test, non-generated files, and whether the range touches only docs.
+# The tier itself is chosen by the task runner (see SKILL.md, Review tiers);
+# this script only supplies the observable numbers.
+#
+# -C DIR runs as if started in DIR, like the vendored SDD scripts.
+#
+# Usage: review-size [-C DIR] BASE HEAD
+set -euo pipefail
+
+if [ "${1:-}" = "-C" ]; then
+  [ -d "${2:-}" ] || { echo "bad -C directory: ${2:-}" >&2; exit 2; }
+  cd "$2"
+  shift 2
+fi
+
+[ $# -eq 2 ] || { echo "usage: review-size [-C DIR] BASE HEAD" >&2; exit 2; }
+base=$1; head=$2
+
+is_test() {
+  case "$1" in
+    *_test.go|*.test.ts|*.test.tsx|*.spec.ts|*.spec.tsx|*_test.py|test_*.py) return 0 ;;
+    */test/*|*/tests/*|*/__tests__/*|*/testdata/*|test/*|tests/*) return 0 ;;
+  esac
+  return 1
+}
+is_generated() {
+  case "$1" in
+    */gen/*|gen/*|*.pb.go|*.pb.gw.go|*_pb.ts|*_pb.js|*.swagger.json|*openapi*.json|*openapi*.yaml) return 0 ;;
+    package-lock.json|*/package-lock.json|go.sum|*/go.sum) return 0 ;;
+  esac
+  return 1
+}
+is_doc() {
+  case "$1" in *.md|*.txt|docs/*|*/docs/*) return 0 ;; esac
+  return 1
+}
+
+code=0; tests=0; gen=0; docs=0; files=()
+while IFS=$'\t' read -r add del path; do
+  [ "$add" = "-" ] && add=0; [ "$del" = "-" ] && del=0
+  n=$((add + del))
+  if is_generated "$path"; then gen=$((gen + n))
+  elif is_test "$path"; then tests=$((tests + n))
+  elif is_doc "$path"; then docs=$((docs + n))
+  else code=$((code + n)); files+=("$path")
+  fi
+done < <(git diff --numstat "${base}..${head}")
+
+docs_only=no
+[ "$code" -eq 0 ] && [ "$tests" -eq 0 ] && [ "$gen" -eq 0 ] && docs_only=yes
+echo "code_lines=${code} test_lines=${tests} generated_lines=${gen} doc_lines=${docs} docs_only=${docs_only}"
+for f in "${files[@]+"${files[@]}"}"; do echo "code_file ${f}"; done

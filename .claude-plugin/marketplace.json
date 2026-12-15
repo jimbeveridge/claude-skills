@@ -1,0 +1,24 @@
+{
+  "name": "jimbeveridge-skills",
+  "owner": {
+    "name": "Jim Beveridge"
+  },
+  "description": "Jim Beveridge's Claude Code skills: plan orchestration with subagents, session retrospectives, and OpenTelemetry instrumentation and review.",
+  "plugins": [
+    {
+      "name": "orchestrating-plans",
+      "source": "./plugins/orchestrating-plans",
+      "description": "Runs a written implementation plan with one task-runner subagent per task, each with its own fresh reviewer, keeping the orchestrator's context small on long plans."
+    },
+    {
+      "name": "session-retrospective",
+      "source": "./plugins/session-retrospective",
+      "description": "Reviews your past Claude Code sessions and recommends the few changes to how you work that would save the most time, tokens and repeated corrections."
+    },
+    {
+      "name": "otel",
+      "source": "./plugins/otel",
+      "description": "OpenTelemetry skills: add instrumentation, choose attribute keys and error text, and review a codebase for OTel conformance."
+    }
+  ]
+}

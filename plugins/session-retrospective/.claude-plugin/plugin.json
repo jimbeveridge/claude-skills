@@ -1,0 +1,11 @@
+{
+  "name": "session-retrospective",
+  "version": "1.0.0",
+  "description": "Reviews your past Claude Code sessions and recommends the few changes to how you work that would save the most time, tokens and repeated corrections.",
+  "author": {
+    "name": "Jim Beveridge"
+  },
+  "homepage": "https://github.com/jimbeveridge/claude-skills",
+  "license": "MIT",
+  "repository": "https://github.com/jimbeveridge/claude-skills"
+}

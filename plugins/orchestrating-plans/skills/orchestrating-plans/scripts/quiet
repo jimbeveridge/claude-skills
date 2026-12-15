@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 James E Beveridge. MIT License; see ../LICENSE.
+# Run a test or lint command with its output kept out of the agent's context.
+# On success print one line; on failure print the failing lines (bounded)
+# and the path of the full log.
+#
+# Usage: quiet LOG_DIR LABEL -- COMMAND [ARGS...]
+# Example: quiet "$WS/logs" unit-tests -- go test ./pkg/...
+#
+# COMMAND runs in the caller's current directory, and many tools find their
+# config from there (vitest, tsc, npm scripts). In a monorepo, cd first:
+#   cd "$REPO/backend" && quiet "$WS/logs" unit -- npx vitest run --config vitest.config.ts
+# Otherwise it fails with e.g. "Cannot resolve entry module vitest.config.ts".
+set -uo pipefail
+
+[ $# -ge 4 ] && [ "$3" = "--" ] || { echo "usage: quiet LOG_DIR LABEL -- COMMAND..." >&2; exit 2; }
+dir=$1; label=$2; shift 3
+mkdir -p "$dir"
+log="$dir/${label}-$(date +%Y%m%d-%H%M%S).log"
+
+# `go test` runs through gotestsum when it is installed (on PATH or in
+# GOPATH/bin): its end-of-run summary lists each failed test with its own
+# output, which beats grepping raw `go test` output.
+gts=""
+if [ "${1:-}" = "go" ] && [ "${2:-}" = "test" ]; then
+  gts=$(command -v gotestsum 2>/dev/null || true)
+  if [ -z "$gts" ] && command -v go >/dev/null; then
+    cand="$(go env GOPATH 2>/dev/null)/bin/gotestsum"
+    [ -x "$cand" ] && gts=$cand
+  fi
+fi
+
+start=$(date +%s)
+if [ -n "$gts" ]; then
+  shift 2
+  "$gts" --format pkgname-and-test-fails --format-hide-empty-pkg \
+    --hide-summary=skipped --jsonfile "${log%.log}.json" -- "$@" >"$log" 2>&1
+else
+  "$@" >"$log" 2>&1
+fi
+rc=$?
+secs=$(( $(date +%s) - start ))
+
+# gotestsum reports a benchmark-only run (go test -run '^$' -bench …) as
+# "FAIL (unknown)" in its summary even when it passes; only rc decides.
+# Read benchmark numbers from the log, not from that summary.
+if [ "$rc" -eq 0 ]; then
+  done_line=""
+  [ -n "$gts" ] && done_line=" $(grep -E '^DONE ' "$log" | tail -1)"
+  echo "PASS ${label} (${secs}s)${done_line} log=${log}"
+  exit 0
+fi
+
+echo "FAIL ${label} rc=${rc} (${secs}s) log=${log}"
+if [ -n "$gts" ] && grep -qE '^=== (Failed|Errors)' "$log"; then
+  awk '/^=== (Failed|Errors)/{on=1} on' "$log" | head -80
+  exit "$rc"
+fi
+# Failure lines first (Go, Vitest/Jest, golangci-lint shapes), then the tail.
+grep -nE -- '--- FAIL|^FAIL|panic:|_test\.go:[0-9]+:|Error Trace|✗|×|FAIL |AssertionError|Expected|Received|\.go:[0-9]+:[0-9]+: |^ok .*\[no test files\]$' "$log" \
+  | grep -v '\[no test files\]' | head -60
+echo "--- last 20 lines ---"
+tail -20 "$log"
+exit "$rc"

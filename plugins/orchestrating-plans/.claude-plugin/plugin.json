@@ -1,0 +1,11 @@
+{
+  "name": "orchestrating-plans",
+  "version": "1.0.0",
+  "description": "Runs a written implementation plan with one task-runner subagent per task, each with its own fresh reviewer, keeping the orchestrator's context small on long plans.",
+  "author": {
+    "name": "Jim Beveridge"
+  },
+  "homepage": "https://github.com/jimbeveridge/claude-skills",
+  "license": "MIT",
+  "repository": "https://github.com/jimbeveridge/claude-skills"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "otel",
+  "version": "1.0.0",
+  "description": "OpenTelemetry skills: add instrumentation, choose attribute keys and error text, and review a codebase for OTel conformance.",
+  "author": {
+    "name": "Jim Beveridge"
+  },
+  "homepage": "https://github.com/jimbeveridge/claude-skills",
+  "license": "MIT",
+  "repository": "https://github.com/jimbeveridge/claude-skills"
+}
