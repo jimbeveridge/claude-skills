@@ -1,10 +1,10 @@
 # agent-orchestration
 
-The `agent-orchestration` plugin contains the `orchestrating-plans` skill.
+**Reduce token costs by keeping your orchestrator session's context small.**
 
-Runs a written implementation plan with subagents while keeping the main session's context small.
+Every token in a session's context is re-read on every later turn. When one session runs a long implementation plan, it reads every diff, every review and every test log, so each task makes every later task more expensive. In the runs that led to this plugin, orchestrator contexts grew to 400K–970K tokens, and those sessions alone consumed 1.7 billion cache-read tokens in three days.
 
-A long plan run by one controller session gets expensive: the controller reads every diff, every review and every test log, and each of those is re-read on every later turn. In the runs that led to this skill, controller contexts grew to 400K–970K tokens. `orchestrating-plans` keeps the orchestrator thin. It holds only the plan path, the ledger path and one line per task.
+The `orchestrating-plans` skill in this plugin keeps the orchestrator thin. It holds only the plan path, the ledger path and one line per task; all the reading happens in subagents whose context is thrown away when the task ends.
 
 Each task goes to one **task runner** subagent that owns it from start to finish: it implements, tests, commits, dispatches a fresh reviewer, fixes what the reviewer finds, gets a re-review and writes the ledger. Then it returns a single status line. The reviewer is always a fresh agent, never the one that wrote the code. Review depth follows risk: no reviewer for docs-only changes, a lighter model for small low-risk diffs, and the most capable model for schema, concurrency, auth, money or large diffs. A final whole-branch review always runs, because per-task reviews cannot see defects assembled across tasks.
 
