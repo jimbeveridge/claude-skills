@@ -6,13 +6,13 @@
   "description": "Jim Beveridge's Claude Code skills: plan orchestration with subagents, session retrospectives, and OpenTelemetry instrumentation and review.",
   "plugins": [
     {
-      "name": "orchestrating-plans",
-      "source": "./plugins/orchestrating-plans",
+      "name": "agent-orchestration",
+      "source": "./plugins/agent-orchestration",
       "description": "Runs a written implementation plan with one task-runner subagent per task, each with its own fresh reviewer, keeping the orchestrator's context small on long plans."
     },
     {
-      "name": "session-retrospective",
-      "source": "./plugins/session-retrospective",
+      "name": "levelup-ai",
+      "source": "./plugins/levelup-ai",
       "description": "Reviews your past Claude Code sessions and recommends the few changes to how you work that would save the most time, tokens and repeated corrections."
     },
     {

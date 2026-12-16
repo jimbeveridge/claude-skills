@@ -1,4 +1,6 @@
-# orchestrating-plans
+# agent-orchestration
+
+The `agent-orchestration` plugin contains the `orchestrating-plans` skill.
 
 Runs a written implementation plan with subagents while keeping the main session's context small.
 
@@ -12,7 +14,7 @@ The ledger (`.superpowers/sdd/<plan>/progress.md`, git-ignored) records every ta
 
 ```
 /plugin marketplace add jimbeveridge/claude-skills
-/plugin install orchestrating-plans@jimbeveridge-skills
+/plugin install agent-orchestration@jimbeveridge-skills
 ```
 
 Then ask Claude to execute a plan, for example: *"Execute docs/superpowers/plans/2026-01-10-search.md with orchestrating-plans."*

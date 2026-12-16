@@ -6,7 +6,7 @@ A Claude Code plugin marketplace by Jim Beveridge. Each plugin can be installed 
 
 ```
 /plugin marketplace add jimbeveridge/claude-skills
-/plugin install orchestrating-plans@jimbeveridge-skills
+/plugin install agent-orchestration@jimbeveridge-skills
 ```
 
 Turn a plugin off or on with `/plugin` (Installed tab) or `claude plugin disable|enable <name>@jimbeveridge-skills`.
@@ -15,8 +15,8 @@ Turn a plugin off or on with `/plugin` (Installed tab) or `claude plugin disable
 
 | Plugin | Skills | What it does |
 |---|---|---|
-| `orchestrating-plans` | `/orchestrating-plans:orchestrating-plans` | Runs a written implementation plan with one task-runner subagent per task, each with its own fresh reviewer, so the orchestrator's context stays small on long plans. |
-| `session-retrospective` | `/session-retrospective:session-retrospective` | Reviews your past Claude Code sessions and recommends the few changes to how you work that would save the most time, tokens and repeated corrections. |
+| `agent-orchestration` | `/agent-orchestration:orchestrating-plans` | Runs a written implementation plan with one task-runner subagent per task, each with its own fresh reviewer, so the orchestrator's context stays small on long plans. |
+| `levelup-ai` | `/levelup-ai:session-retrospective` | Reviews your past Claude Code sessions and recommends the few changes to how you work that would save the most time, tokens and repeated corrections. |
 | `otel` | `/otel:adding-otel-instrumentation`, `/otel:deciding-otel-attributes`, `/otel:otel-conformance-review` | Adds OpenTelemetry instrumentation, chooses attribute keys and error text, and reviews a codebase against the OpenTelemetry docs and semantic conventions. |
 
 ### Requirements

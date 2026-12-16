@@ -1,4 +1,6 @@
-# session-retrospective
+# levelup-ai
+
+The `levelup-ai` plugin contains the `session-retrospective` skill.
 
 **Claude Code made code cheap. Your attention is now the expensive part.**
 
@@ -98,7 +100,7 @@ In Claude Code:
 
 ```
 /plugin marketplace add jimbeveridge/claude-skills
-/plugin install session-retrospective@jimbeveridge-skills
+/plugin install levelup-ai@jimbeveridge-skills
 ```
 
 Then, in any Claude Code session, ask: *"How can I get better at using
