@@ -1,6 +1,6 @@
 {
   "name": "otel",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "OpenTelemetry skills: add instrumentation, choose attribute keys and error text, and review a codebase for OTel conformance.",
   "author": {
     "name": "Jim Beveridge"

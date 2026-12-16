@@ -60,7 +60,7 @@ Parallelism, Compounding and Economy. Your next move is the weakest cell
 on the work you do most.
 
 The full model, with the signs and anti-behaviors for each step, is in
-[`references/model.md`](references/model.md).
+[`references/model.md`](skills/session-retrospective/references/model.md).
 
 ## What the review gives you
 
@@ -94,10 +94,11 @@ An excerpt from a real report (details changed):
 
 ## Install
 
-Copy this folder into your personal skills directory:
+In Claude Code:
 
-```sh
-git clone https://github.com/<owner>/session-retrospective ~/.claude/skills/session-retrospective
+```
+/plugin marketplace add jimbeveridge/claude-skills
+/plugin install session-retrospective@jimbeveridge-skills
 ```
 
 Then, in any Claude Code session, ask: *"How can I get better at using
@@ -108,7 +109,7 @@ best when Claude can launch subagents, which it reads your sessions with.
 
 ## How it works, and what it costs
 
-1. A small Python script (`scripts/extract_prompts.py`) reads Claude
+1. A small Python script (`skills/session-retrospective/scripts/extract_prompts.py`) reads Claude
    Code's local transcripts in `~/.claude/projects/`. It keeps **only the
    prompts you typed**, not Claude's replies or tool output, and computes
    exact counts:
@@ -155,4 +156,4 @@ fewer compactions.
 
 ## License
 
-MIT License. Copyright (c) 2026 James E Beveridge. See [LICENSE](LICENSE).
+MIT License. Copyright (c) 2026 James E Beveridge. See [LICENSE](skills/session-retrospective/LICENSE).
