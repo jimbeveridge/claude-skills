@@ -41,6 +41,9 @@ names (if any), the project's CLAUDE.md files, and the auto-memory files in
    and give it `Model: opus`.
    Name groups of consecutive small, same-shape tasks (the same kind of
    edit across files) that one runner should do: `Preflight: batch <N1>,<N2>`.
+   Check the task sizes against [SKILL_DIR]/plan-format.md: name each task
+   likely to fall under ~40 changed code lines, and batch it with a
+   neighbour where the two are consecutive and the batch stays coherent.
 3. Last, append `Preflight: done`.
 
 Final message, exactly one line:

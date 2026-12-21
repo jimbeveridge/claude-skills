@@ -1,6 +1,6 @@
 ---
 name: orchestrating-plans
-description: Use when executing a written implementation plan (docs/superpowers/plans/*.md or similar) with several tasks, in place of subagent-driven-development — especially long plans, plans that ran 40+ hours or near-1M-token controller contexts before, or when resuming a plan from its ledger.
+description: Use when executing a written implementation plan (docs/superpowers/plans/*.md or similar) with several tasks, or an approved spec that has no plan yet, in place of subagent-driven-development — especially long plans, plans that ran 40+ hours or near-1M-token controller contexts before, or when resuming a plan from its ledger.
 ---
 
 # Orchestrating Plans
@@ -24,7 +24,7 @@ A thin orchestrator runs the plan. Each task goes to one **task runner** subagen
 | Adjudicator | opus | orchestrator, only after an escalated BLOCKED | one line |
 | Final reviewer | opus, always | orchestrator, once | one line |
 
-Prompts live in this directory: [task-runner-prompt.md](task-runner-prompt.md), [task-reviewer-prompt.md](task-reviewer-prompt.md), [re-review-prompt.md](re-review-prompt.md), [support-prompts.md](support-prompts.md) (preflight, adjudicator, final review). Scripts are run with `bash <this dir>/scripts/<name>`.
+How to write a plan for this skill (task sizing, structure, the `Model: opus` and `Review: full` markers) is in [plan-format.md](plan-format.md). Prompts live in this directory: [task-runner-prompt.md](task-runner-prompt.md), [task-reviewer-prompt.md](task-reviewer-prompt.md), [re-review-prompt.md](re-review-prompt.md), [support-prompts.md](support-prompts.md) (preflight, adjudicator, final review). Scripts are run with `bash <this dir>/scripts/<name>`.
 
 ## Review tiers
 
@@ -43,8 +43,11 @@ The task runner picks the tier from `bash scripts/review-size -C WORKDIR BASE HE
 
 The final whole-branch review is always Opus.
 
+The plan feeds this table through its markers: `Review: full` forces the full tier, and Review Focus and Global Constraints become risk areas. `Model: opus` changes the runner's model, not the reviewer's. See [plan-format.md](plan-format.md).
+
 ## The orchestrator's loop
 
+0. **No plan yet?** If you were handed a spec or design doc and no plan, write the plan first: use superpowers:writing-plans on Opus (dispatch it with `model: opus` if your session runs another model), following [plan-format.md](plan-format.md). Writing the plan is this skill's first step, not a detour, so do not announce it as one. If the plan has open questions, stop and ask your human partner; otherwise commit it and continue at step 1 with it as PLAN.
 1. **Setup.** Use a worktree or branch per the project's CLAUDE.md, else superpowers:using-git-worktrees. Then run `bash scripts/sdd-workspace -C WORKDIR PLAN`, where WORKDIR is the absolute path of the worktree you will work in and PLAN is that worktree's copy of the plan. `-C` (as in `git -C`) picks the repository; without it the scripts use the current directory, which can drift to the main checkout. Every script call below takes `-C WORKDIR` the same way. The output is the workspace (WS): `<worktree root>/.superpowers/sdd/<plan name>/`, which is git-ignored. Give every agent WS and WORKDIR as absolute paths in that worktree.
    - If `WS/progress.md` names this plan, resume: tasks with a `Task <N>: complete` line are done. Find them with `grep -n 'complete\|BLOCKED\|ENV \|CONTINUE\|STOP\|Preflight: done\|Plan base' WS/progress.md`; do not read the whole ledger.
    - Otherwise create `WS/progress.md` with two lines: `# SDD ledger — plan: <PLAN>` and `Plan base: <git rev-parse HEAD>`. This is the only ledger write the orchestrator makes. The plan base is the final review's diff base, and it still works when commits go straight to main.

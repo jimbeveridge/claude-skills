@@ -19,6 +19,8 @@ The ledger (`.superpowers/sdd/<plan>/progress.md`, git-ignored) records every ta
 
 Then ask Claude to execute a plan, for example: *"Execute docs/superpowers/plans/2026-01-10-search.md with orchestrating-plans."*
 
+You can also hand it an approved spec that has no plan yet: it writes the plan first, sized and marked per [plan-format.md](skills/orchestrating-plans/plan-format.md), then runs it.
+
 ## Requirements
 
 - Claude Code with subagents, plus `bash` and `git`.
